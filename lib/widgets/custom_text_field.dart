@@ -7,6 +7,8 @@ class CustomTextField extends StatelessWidget {
   final IconData icon;
   final bool obscureText;
   final TextInputType keyboardType;
+  final TextEditingController? controller;
+  final String? errorText;
 
   const CustomTextField({
     required this.label,
@@ -14,15 +16,19 @@ class CustomTextField extends StatelessWidget {
     super.key,
     this.obscureText = false,
     this.keyboardType = TextInputType.text,
+    this.controller,
+    this.errorText,
   });
 
   @override
   Widget build(BuildContext context) {
     return TextField(
+      controller: controller,
       obscureText: obscureText,
       keyboardType: keyboardType,
       decoration: InputDecoration(
         labelText: label,
+        errorText: errorText,
         prefixIcon: Icon(icon, color: AppTheme.primary),
         filled: true,
         fillColor: AppTheme.surface,

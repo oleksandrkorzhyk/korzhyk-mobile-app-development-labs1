@@ -1,11 +1,34 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/domain/models/user_model.dart';
+import 'package:flutter_application_1/domain/repositories/i_auth_repository.dart';
 import 'package:flutter_application_1/theme/app_theme.dart';
 import 'package:flutter_application_1/widgets/custom_button.dart';
 import 'package:flutter_application_1/widgets/responsive_container.dart';
 
-class UserProfileScreen extends StatelessWidget {
-  const UserProfileScreen({super.key});
+class UserProfileScreen extends StatefulWidget {
+  final IAuthRepository authRepository;
+
+  const UserProfileScreen({required this.authRepository, super.key});
+
+  @override
+  State<UserProfileScreen> createState() => _UserProfileScreenState();
+}
+
+class _UserProfileScreenState extends State<UserProfileScreen> {
+  UserModel? _user;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUser();
+  }
+
+  Future<void> _loadUser() async {
+    final user = await widget.authRepository.getCurrentUser();
+    if (!mounted) return;
+    setState(() => _user = user);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,32 +46,20 @@ class UserProfileScreen extends StatelessWidget {
                   child: Icon(Icons.person, size: 52, color: Colors.white),
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  'Коржик Олександр',
-                  style: TextStyle(
+                Text(
+                  _user?.fullName ?? 'Гість',
+                  style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                     color: AppTheme.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
-                  'Група КБ-408 • oleksandr@smarthome.ua',
-                  style: TextStyle(color: AppTheme.textSecondary),
+                Text(
+                  _user?.email ?? 'Не авторизовано',
+                  style: const TextStyle(color: AppTheme.textSecondary),
                 ),
-                const SizedBox(height: 24),
-                _buildInfoTile(Icons.devices, 'Підключені пристрої', '4 IoT'),
-                _buildInfoTile(
-                  Icons.home_outlined,
-                  'Локація',
-                  'Львів, Україна',
-                ),
-                _buildInfoTile(
-                  Icons.notifications_none,
-                  'Сповіщення',
-                  'Увімкнено',
-                ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 28),
                 CustomButton(
                   text: 'Повернутися на Dashboard',
                   isOutlined: true,
@@ -57,7 +68,9 @@ class UserProfileScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 CustomButton(
                   text: 'Вийти з акаунта',
-                  onPressed: () {
+                  onPressed: () async {
+                    await widget.authRepository.logout();
+                    if (!context.mounted) return;
                     Navigator.pushNamedAndRemoveUntil(
                       context,
                       '/login',
@@ -67,29 +80,6 @@ class UserProfileScreen extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInfoTile(IconData icon, String title, String value) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 10),
-      color: AppTheme.surface,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: Color(0xFFE2E8F0)),
-      ),
-      child: ListTile(
-        leading: Icon(icon, color: AppTheme.primary),
-        title: Text(title),
-        trailing: Text(
-          value,
-          style: const TextStyle(
-            fontWeight: FontWeight.w600,
-            color: AppTheme.textPrimary,
           ),
         ),
       ),
