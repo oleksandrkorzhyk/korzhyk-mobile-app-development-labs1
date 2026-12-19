@@ -55,6 +55,7 @@ class LocalDeviceRepository implements IDeviceRepository {
     await _save(updated);
   }
 
+  Future<void> saveAll(List<DeviceModel> devices) => _save(devices);
   Future<void> _save(List<DeviceModel> devices) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
