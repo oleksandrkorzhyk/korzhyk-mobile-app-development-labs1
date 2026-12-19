@@ -1,33 +1,38 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/domain/models/user_model.dart';
-import 'package:flutter_application_1/domain/repositories/i_auth_repository.dart';
+import 'package:flutter_application_1/logic/auth/auth_cubit.dart';
+import 'package:flutter_application_1/logic/auth/auth_state.dart';
 import 'package:flutter_application_1/theme/app_theme.dart';
 import 'package:flutter_application_1/widgets/custom_button.dart';
 import 'package:flutter_application_1/widgets/responsive_container.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-class UserProfileScreen extends StatefulWidget {
-  final IAuthRepository authRepository;
+class UserProfileScreen extends StatelessWidget {
+  const UserProfileScreen({super.key});
 
-  const UserProfileScreen({required this.authRepository, super.key});
+  Future<void> _confirmLogout(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Підтвердження виходу'),
+        content: const Text('Ви дійсно бажаєте вийти з облікового запису?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Скасувати'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Вийти'),
+          ),
+        ],
+      ),
+    );
 
-  @override
-  State<UserProfileScreen> createState() => _UserProfileScreenState();
-}
-
-class _UserProfileScreenState extends State<UserProfileScreen> {
-  UserModel? _user;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadUser();
-  }
-
-  Future<void> _loadUser() async {
-    final user = await widget.authRepository.getCurrentUser();
-    if (!mounted) return;
-    setState(() => _user = user);
+    if (confirmed != true || !context.mounted) return;
+    await context.read<AuthCubit>().logout();
+    if (!context.mounted) return;
+    Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
   }
 
   @override
@@ -37,48 +42,45 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           child: ResponsiveContainer(
-            child: Column(
-              children: [
-                const SizedBox(height: 16),
-                const CircleAvatar(
-                  radius: 48,
-                  backgroundColor: AppTheme.primary,
-                  child: Icon(Icons.person, size: 52, color: Colors.white),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  _user?.fullName ?? 'Гість',
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  _user?.email ?? 'Не авторизовано',
-                  style: const TextStyle(color: AppTheme.textSecondary),
-                ),
-                const SizedBox(height: 28),
-                CustomButton(
-                  text: 'Повернутися на Dashboard',
-                  isOutlined: true,
-                  onPressed: () => Navigator.pop(context),
-                ),
-                const SizedBox(height: 12),
-                CustomButton(
-                  text: 'Вийти з акаунта',
-                  onPressed: () async {
-                    await widget.authRepository.logout();
-                    if (!context.mounted) return;
-                    Navigator.pushNamedAndRemoveUntil(
-                      context,
-                      '/login',
-                      (route) => false,
-                    );
-                  },
-                ),
-              ],
+            child: BlocBuilder<AuthCubit, AuthState>(
+              builder: (context, state) {
+                final user = state is Authenticated ? state.user : null;
+                return Column(
+                  children: [
+                    const SizedBox(height: 16),
+                    const CircleAvatar(
+                      radius: 48,
+                      backgroundColor: AppTheme.primary,
+                      child: Icon(Icons.person, size: 52, color: Colors.white),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      user?.fullName ?? 'Гість',
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      user?.email ?? 'Не авторизовано',
+                      style: const TextStyle(color: AppTheme.textSecondary),
+                    ),
+                    const SizedBox(height: 28),
+                    CustomButton(
+                      text: 'Повернутися на Dashboard',
+                      isOutlined: true,
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                    const SizedBox(height: 12),
+                    CustomButton(
+                      text: 'Вийти з акаунта',
+                      onPressed: () => _confirmLogout(context),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         ),
