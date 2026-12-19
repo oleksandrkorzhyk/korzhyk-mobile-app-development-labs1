@@ -1,5 +1,7 @@
 import 'package:flutter_application_1/di/service_locator.dart';
 import 'package:flutter_application_1/main.dart';
+import 'package:flutter_application_1/services/mqtt_service.dart';
+import 'package:flutter_application_1/services/network_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

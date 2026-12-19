@@ -1,3 +1,8 @@
+import 'dart:async';
+
+// ignore: deprecated_member_use
+import 'dart:async';
+
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/domain/models/device_model.dart';
@@ -34,6 +39,7 @@ class MainScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('SmartHome — Dashboard'),
         actions: [
+          IconButton(icon: const Icon(Icons.refresh), onPressed: _reload),
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: () => context.read<DevicesCubit>().loadDevices(),
