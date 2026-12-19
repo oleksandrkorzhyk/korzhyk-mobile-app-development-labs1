@@ -1,6 +1,9 @@
 import 'dart:async';
 
 // ignore: deprecated_member_use
+import 'dart:async';
+
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/domain/models/device_model.dart';
 import 'package:flutter_application_1/domain/repositories/i_auth_repository.dart';
