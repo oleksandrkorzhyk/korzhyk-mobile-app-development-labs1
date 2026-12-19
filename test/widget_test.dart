@@ -2,6 +2,8 @@
 import 'package:flutter_application_1/data/repositories/local_auth_repository.dart';
 import 'package:flutter_application_1/data/repositories/local_device_repository.dart';
 import 'package:flutter_application_1/main.dart';
+import 'package:flutter_application_1/services/mqtt_service.dart';
+import 'package:flutter_application_1/services/network_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -14,6 +16,8 @@ void main() {
       SmartHomeApp(
         authRepository: LocalAuthRepository(),
         deviceRepository: LocalDeviceRepository(),
+        networkService: NetworkService(),
+        mqttService: MqttService(),
       ),
     );
 

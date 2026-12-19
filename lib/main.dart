@@ -8,15 +8,25 @@ import 'package:flutter_application_1/screens/login_screen.dart';
 import 'package:flutter_application_1/screens/main_screen.dart';
 import 'package:flutter_application_1/screens/registration_screen.dart';
 import 'package:flutter_application_1/screens/user_profile_screen.dart';
+import 'package:flutter_application_1/services/mqtt_service.dart';
+import 'package:flutter_application_1/services/network_service.dart';
 import 'package:flutter_application_1/theme/app_theme.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   final IAuthRepository authRepository = LocalAuthRepository();
   final IDeviceRepository deviceRepository = LocalDeviceRepository();
+  final networkService = NetworkService();
+  final mqttService = MqttService();
+  final currentUser = await authRepository.getCurrentUser();
+
   runApp(
     SmartHomeApp(
       authRepository: authRepository,
       deviceRepository: deviceRepository,
+      networkService: networkService,
+      mqttService: mqttService,
+      initialRoute: currentUser != null ? '/main' : '/login',
     ),
   );
 }
@@ -24,10 +34,16 @@ void main() {
 class SmartHomeApp extends StatelessWidget {
   final IAuthRepository authRepository;
   final IDeviceRepository deviceRepository;
+  final NetworkService networkService;
+  final MqttService mqttService;
+  final String initialRoute;
 
   const SmartHomeApp({
     required this.authRepository,
     required this.deviceRepository,
+    required this.networkService,
+    required this.mqttService,
+    this.initialRoute = '/login',
     super.key,
   });
 
@@ -37,13 +53,18 @@ class SmartHomeApp extends StatelessWidget {
       title: 'SmartHome — Коржик Олександр',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      initialRoute: '/login',
+      initialRoute: initialRoute,
       routes: {
-        '/login': (_) => LoginScreen(authRepository: authRepository),
+        '/login': (_) => LoginScreen(
+          authRepository: authRepository,
+          networkService: networkService,
+        ),
         '/register': (_) => RegistrationScreen(authRepository: authRepository),
         '/main': (_) => MainScreen(
           authRepository: authRepository,
           deviceRepository: deviceRepository,
+          networkService: networkService,
+          mqttService: mqttService,
         ),
         '/profile': (_) => UserProfileScreen(authRepository: authRepository),
       },
