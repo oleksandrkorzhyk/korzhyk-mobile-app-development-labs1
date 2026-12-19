@@ -1,3 +1,5 @@
+# Лабораторна робота №1 (Flutter)
+**Виконав:** Коржик Олександр
 # flutter_application_1
 
 A new Flutter project.
