@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/data/repositories/local_auth_repository.dart';
 import 'package:flutter_application_1/data/repositories/local_device_repository.dart';
+import 'package:flutter_application_1/data/repositories/remote_device_repository.dart';
 import 'package:flutter_application_1/domain/repositories/i_auth_repository.dart';
 import 'package:flutter_application_1/domain/repositories/i_device_repository.dart';
 import 'package:flutter_application_1/screens/login_screen.dart';
@@ -15,7 +16,10 @@ import 'package:flutter_application_1/theme/app_theme.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final IAuthRepository authRepository = LocalAuthRepository();
-  final IDeviceRepository deviceRepository = LocalDeviceRepository();
+  final localCache = LocalDeviceRepository();
+  final IDeviceRepository deviceRepository = RemoteDeviceRepository(
+    cache: localCache,
+  );
   final networkService = NetworkService();
   final mqttService = MqttService();
   final currentUser = await authRepository.getCurrentUser();
