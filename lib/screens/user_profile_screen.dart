@@ -30,6 +30,31 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     setState(() => _user = user);
   }
 
+  Future<void> _confirmLogout() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Підтвердження виходу'),
+        content: const Text('Ви дійсно бажаєте вийти з облікового запису?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Скасувати'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Вийти'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+    await widget.authRepository.logout();
+    if (!mounted) return;
+    Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -68,15 +93,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 const SizedBox(height: 12),
                 CustomButton(
                   text: 'Вийти з акаунта',
-                  onPressed: () async {
-                    await widget.authRepository.logout();
-                    if (!context.mounted) return;
-                    Navigator.pushNamedAndRemoveUntil(
-                      context,
-                      '/login',
-                      (route) => false,
-                    );
-                  },
+                  onPressed: _confirmLogout,
                 ),
               ],
             ),

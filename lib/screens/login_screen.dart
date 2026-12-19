@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/domain/repositories/i_auth_repository.dart';
+import 'package:flutter_application_1/services/network_service.dart';
 import 'package:flutter_application_1/theme/app_theme.dart';
 import 'package:flutter_application_1/widgets/custom_button.dart';
 import 'package:flutter_application_1/widgets/custom_text_field.dart';
@@ -8,8 +9,13 @@ import 'package:flutter_application_1/widgets/responsive_container.dart';
 
 class LoginScreen extends StatefulWidget {
   final IAuthRepository authRepository;
+  final NetworkService networkService;
 
-  const LoginScreen({required this.authRepository, super.key});
+  const LoginScreen({
+    required this.authRepository,
+    required this.networkService,
+    super.key,
+  });
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -28,6 +34,18 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _login() async {
+    final hasNet = await widget.networkService.hasConnection();
+    if (!mounted) return;
+    if (!hasNet) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          backgroundColor: Colors.red,
+          content: Text('Немає підключення до інтернету. Вхід заблоковано.'),
+        ),
+      );
+      return;
+    }
+
     final email = _emailCtrl.text.trim();
     final pass = _passCtrl.text;
 
