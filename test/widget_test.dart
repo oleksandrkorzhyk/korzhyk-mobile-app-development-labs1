@@ -1,45 +1,30 @@
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_application_1/data/repositories/local_auth_repository.dart';
+import 'package:flutter_application_1/data/repositories/local_device_repository.dart';
 import 'package:flutter_application_1/main.dart';
+import 'package:flutter_application_1/services/mqtt_service.dart';
+import 'package:flutter_application_1/services/network_service.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('Counter processes integer input', (tester) async {
-    await tester.pumpWidget(const MyApp());
-
-    await tester.enterText(find.byType(TextField), '5');
-    await tester.tap(find.byType(FilledButton));
-    await tester.pump();
-
-    expect(find.text('5'), findsOneWidget);
-  });
-
-  testWidgets('Avada Kedavra resets counter', (tester) async {
-    await tester.pumpWidget(const MyApp());
-
-    await tester.enterText(find.byType(TextField), '10');
-    await tester.tap(find.byType(FilledButton));
-    await tester.pump();
-    expect(find.text('10'), findsOneWidget);
-
-    await tester.enterText(find.byType(TextField), 'Avada Kedavra');
-    await tester.tap(find.byType(FilledButton));
-    await tester.pump();
-
-    expect(find.text('0'), findsOneWidget);
-  });
-
-  testWidgets('Invalid decimal input shows error', (tester) async {
-    await tester.pumpWidget(const MyApp());
-
-    await tester.enterText(find.byType(TextField), '3.14');
-    await tester.tap(find.byType(FilledButton));
-    await tester.pump();
-
-    expect(find.text('0'), findsOneWidget);
-    expect(
-      find.text('Помилка: введіть ціле число або команду Avada Kedavra.'),
-      findsOneWidget,
+  testWidgets('Opens LoginScreen and navigates to Registration', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(
+      SmartHomeApp(
+        authRepository: LocalAuthRepository(),
+        deviceRepository: LocalDeviceRepository(),
+        networkService: NetworkService(),
+        mqttService: MqttService(),
+      ),
     );
+
+    expect(find.text('SmartHome — Вхід'), findsOneWidget);
+    await tester.tap(find.text('Створити акаунт'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Реєстрація'), findsOneWidget);
   });
 }

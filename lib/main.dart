@@ -1,105 +1,73 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/data/repositories/local_auth_repository.dart';
+import 'package:flutter_application_1/data/repositories/local_device_repository.dart';
+import 'package:flutter_application_1/domain/repositories/i_auth_repository.dart';
+import 'package:flutter_application_1/domain/repositories/i_device_repository.dart';
+import 'package:flutter_application_1/screens/login_screen.dart';
+import 'package:flutter_application_1/screens/main_screen.dart';
+import 'package:flutter_application_1/screens/registration_screen.dart';
+import 'package:flutter_application_1/screens/user_profile_screen.dart';
+import 'package:flutter_application_1/services/mqtt_service.dart';
+import 'package:flutter_application_1/services/network_service.dart';
+import 'package:flutter_application_1/theme/app_theme.dart';
 
-void main() {
-  runApp(const MyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final IAuthRepository authRepository = LocalAuthRepository();
+  final IDeviceRepository deviceRepository = LocalDeviceRepository();
+  final networkService = NetworkService();
+  final mqttService = MqttService();
+  final currentUser = await authRepository.getCurrentUser();
+
+  runApp(
+    SmartHomeApp(
+      authRepository: authRepository,
+      deviceRepository: deviceRepository,
+      networkService: networkService,
+      mqttService: mqttService,
+      initialRoute: currentUser != null ? '/main' : '/login',
+    ),
+  );
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class SmartHomeApp extends StatelessWidget {
+  final IAuthRepository authRepository;
+  final IDeviceRepository deviceRepository;
+  final NetworkService networkService;
+  final MqttService mqttService;
+  final String initialRoute;
+
+  const SmartHomeApp({
+    required this.authRepository,
+    required this.deviceRepository,
+    required this.networkService,
+    required this.mqttService,
+    this.initialRoute = '/login',
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Лабораторна робота №1',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
-      ),
-      home: const CounterPage(),
-    );
-  }
-}
-
-class CounterPage extends StatefulWidget {
-  const CounterPage({super.key});
-
-  @override
-  State<CounterPage> createState() => _CounterPageState();
-}
-
-class _CounterPageState extends State<CounterPage> {
-  final TextEditingController _controller = TextEditingController();
-  int _counter = 0;
-
-  void _processInput() {
-    final input = _controller.text.trim();
-
-    if (input == 'Avada Kedavra') {
-      setState(() {
-        _counter = 0;
-      });
-      _controller.clear();
-      return;
-    }
-
-    final number = int.tryParse(input);
-    if (number != null) {
-      setState(() {
-        _counter += number;
-      });
-      _controller.clear();
-      return;
-    }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Помилка: введіть ціле число або команду Avada Kedavra.'),
-      ),
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Лаб №1 — Коржик Олександр'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text(
-              'Поточне значення лічильника:',
-              style: TextStyle(fontSize: 16),
-            ),
-            const SizedBox(height: 8),
-            Text('$_counter', style: Theme.of(context).textTheme.displayMedium),
-            const SizedBox(height: 24),
-            TextField(
-              controller: _controller,
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                labelText: 'Число або команда',
-              ),
-              onSubmitted: (_) => _processInput(),
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: _processInput,
-              child: const Text('Виконати'),
-            ),
-          ],
+      title: 'SmartHome — Коржик Олександр',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
+      initialRoute: initialRoute,
+      routes: {
+        '/login': (_) => LoginScreen(
+          authRepository: authRepository,
+          networkService: networkService,
         ),
-      ),
+        '/register': (_) => RegistrationScreen(authRepository: authRepository),
+        '/main': (_) => MainScreen(
+          authRepository: authRepository,
+          deviceRepository: deviceRepository,
+          networkService: networkService,
+          mqttService: mqttService,
+        ),
+        '/profile': (_) => UserProfileScreen(authRepository: authRepository),
+      },
     );
   }
 }
