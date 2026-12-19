@@ -1,12 +1,56 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/domain/repositories/i_auth_repository.dart';
 import 'package:flutter_application_1/theme/app_theme.dart';
 import 'package:flutter_application_1/widgets/custom_button.dart';
 import 'package:flutter_application_1/widgets/custom_text_field.dart';
 import 'package:flutter_application_1/widgets/responsive_container.dart';
 
-class LoginScreen extends StatelessWidget {
-  const LoginScreen({super.key});
+class LoginScreen extends StatefulWidget {
+  final IAuthRepository authRepository;
+
+  const LoginScreen({required this.authRepository, super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final _emailCtrl = TextEditingController();
+  final _passCtrl = TextEditingController();
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _emailCtrl.dispose();
+    _passCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _login() async {
+    final email = _emailCtrl.text.trim();
+    final pass = _passCtrl.text;
+
+    if (email.isEmpty || pass.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Заповніть email та пароль')),
+      );
+      return;
+    }
+
+    setState(() => _isLoading = true);
+    final user = await widget.authRepository.login(email, pass);
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (user != null) {
+      Navigator.pushReplacementNamed(context, '/main');
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Невірний email або пароль')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,39 +78,32 @@ class LoginScreen extends StatelessWidget {
                     color: AppTheme.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Увійдіть для керування IoT-пристроями',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: AppTheme.textSecondary),
-                ),
                 const SizedBox(height: 32),
-                const CustomTextField(
+                CustomTextField(
+                  controller: _emailCtrl,
                   label: 'Email',
                   icon: Icons.email_outlined,
                   keyboardType: TextInputType.emailAddress,
                 ),
                 const SizedBox(height: 16),
-                const CustomTextField(
+                CustomTextField(
+                  controller: _passCtrl,
                   label: 'Пароль',
                   icon: Icons.lock_outline,
                   obscureText: true,
                 ),
                 const SizedBox(height: 24),
-                CustomButton(
-                  text: 'Увійти',
-                  onPressed: () {
-                    Navigator.pushReplacementNamed(context, '/main');
-                  },
-                ),
-                const SizedBox(height: 12),
-                CustomButton(
-                  text: 'Створити акаунт',
-                  isOutlined: true,
-                  onPressed: () {
-                    Navigator.pushNamed(context, '/register');
-                  },
-                ),
+                if (_isLoading)
+                  const Center(child: CircularProgressIndicator())
+                else ...[
+                  CustomButton(text: 'Увійти', onPressed: _login),
+                  const SizedBox(height: 12),
+                  CustomButton(
+                    text: 'Створити акаунт',
+                    isOutlined: true,
+                    onPressed: () => Navigator.pushNamed(context, '/register'),
+                  ),
+                ],
               ],
             ),
           ),
