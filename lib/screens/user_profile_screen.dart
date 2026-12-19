@@ -6,9 +6,38 @@ import 'package:flutter_application_1/theme/app_theme.dart';
 import 'package:flutter_application_1/widgets/custom_button.dart';
 import 'package:flutter_application_1/widgets/responsive_container.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:my_flashlight_plugin/my_flashlight_plugin.dart';
 
 class UserProfileScreen extends StatelessWidget {
   const UserProfileScreen({super.key});
+
+  Future<void> _onSecretFlashlightTrigger(BuildContext context) async {
+    final result = await MyFlashlightPlugin.toggle();
+    if (!context.mounted) return;
+
+    if (!result.supported) {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Функція недоступна'),
+          content: Text(
+            result.message ?? 'Ліхтарик не підтримується на цій платформі.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Зрозуміло'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(result.message ?? 'Стан ліхтарика змінено')),
+    );
+  }
 
   Future<void> _confirmLogout(BuildContext context) async {
     final confirmed = await showDialog<bool>(
@@ -48,10 +77,17 @@ class UserProfileScreen extends StatelessWidget {
                 return Column(
                   children: [
                     const SizedBox(height: 16),
-                    const CircleAvatar(
-                      radius: 48,
-                      backgroundColor: AppTheme.primary,
-                      child: Icon(Icons.person, size: 52, color: Colors.white),
+                    GestureDetector(
+                      onLongPress: () => _onSecretFlashlightTrigger(context),
+                      child: const CircleAvatar(
+                        radius: 48,
+                        backgroundColor: AppTheme.primary,
+                        child: Icon(
+                          Icons.person,
+                          size: 52,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 16),
                     Text(
